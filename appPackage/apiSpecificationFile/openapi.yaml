@@ -1,0 +1,110 @@
+openapi: 3.0.4
+info:
+  title: ADO Agent API - Subset
+  description: Azure DevOps Assistant for M365 Copilot / Declarative Agents
+  version: 1.0.0
+servers:
+  - url: ${{API_SERVER_URL}}
+    description: Production
+paths:
+  /chat:
+    post:
+      tags:
+        - Chat
+      summary: Chat
+      description: "Main chat endpoint for M365 declarative agent.\n\nRequires Azure AD authentication. The authenticated user's identity is used for:\n- Filtering \"my items\" queries by user email\n- Creating work items as the actual user (via OBO flow)\n\nReceives header tenant_id and conversation_id from the M365 agent context,\nloads conversation history from Cosmos DB, processes the message\nthrough Semantic Kernel, and persists the updated history.\n\nThe SK kernel automatically calls ADO plugin functions based on\nthe user's natural language intent."
+      operationId: chat_chat_post
+      x-openai-isConsequential: false
+      parameters:
+        - name: authorization
+          in: header
+          description: Bearer token
+          schema:
+            title: Authorization
+            type: string
+            description: Bearer token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              title: ChatRequest
+              required:
+                - message
+              type: object
+              properties:
+                message:
+                  title: Message
+                  type: string
+                  description: User's message
+                tenant_id:
+                  title: Tenant Id
+                  type: string
+                  description: Azure AD tenant ID (from M365 agent context)
+                conversation_id:
+                  title: Conversation Id
+                  type: string
+                  description: Conversation/activity ID (from M365 agent context)
+                user:
+                  title: M365UserContext
+                  type: object
+                  properties:
+                    user_id:
+                      title: User Id
+                      type: string
+                      description: Azure AD user object ID
+                    user_name:
+                      title: User Name
+                      type: string
+                      description: User display name
+                    user_email:
+                      title: User Email
+                      type: string
+                      description: User email/UPN
+                  description: User context from M365 agent
+                project:
+                  title: Project
+                  type: string
+                  description: Azure DevOps project to use (overrides default)
+              description: "Chat request compatible with M365 declarative agent.\n\nThe M365 Agent Toolkit sends tenant_id and conversation_id \nwhich we use for multi-tenant conversation persistence."
+              example:
+                conversation_id: 19:meeting_abc123@thread.v2
+                message: What's in Sprint 23?
+                project: Client Portal Modernisation
+                tenant_id: 72f988bf-86f1-41af-91ab-2d7cd011db47
+                user:
+                  user_email: sarah.chen@contoso.com
+                  user_id: user-object-id
+                  user_name: Sarah Chen
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                title: ChatResponse
+                required:
+                  - response
+                  - conversation_id
+                  - tenant_id
+                  - message_count
+                type: object
+                properties:
+                  response:
+                    title: Response
+                    type: string
+                    description: Agent's response
+                  conversation_id:
+                    title: Conversation Id
+                    type: string
+                    description: Conversation ID for continuity
+                  tenant_id:
+                    title: Tenant Id
+                    type: string
+                    description: Tenant ID
+                  message_count:
+                    title: Message Count
+                    type: integer
+                    description: Total messages in conversation
+                description: Response from the chat endpoint
+components: { }

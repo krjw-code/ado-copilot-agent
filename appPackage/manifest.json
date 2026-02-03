@@ -1,0 +1,38 @@
+{
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.24",
+    "version": "1.0.0",
+    "id": "${{TEAMS_APP_ID}}",
+    "developer": {
+        "name": "${{DEVELOPER_NAME}}",
+        "websiteUrl": "${{DEVELOPER_WEBSITE_URL}}",
+        "privacyUrl": "${{DEVELOPER_PRIVACY_URL}}",
+        "termsOfUseUrl": "${{DEVELOPER_TERMS_URL}}"
+    },
+    "icons": {
+        "color": "color.png",
+        "outline": "outline.png"
+    },
+    "name": {
+        "short": "AdoAssistant-v3${{APP_NAME_SUFFIX}}",
+        "full": "Full name for AdoAssistant-v3"
+    },
+    "description": {
+        "short": "Short description for AdoAssistant-v3",
+        "full": "Full description for AdoAssistant-v3"
+    },
+    "accentColor": "#FFFFFF",
+    "copilotAgents": {
+        "declarativeAgents": [            
+            {
+                "id": "declarativeAgent",
+                "file": "declarativeAgent.json"
+            }
+        ]
+    },
+    "permissions": [
+        "identity",
+        "messageTeamMembers"
+    ],
+    "validDomains": []
+}

@@ -1,0 +1,36 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.3/schema.json",
+    "schema_version": "v2.3",
+    "name_for_human": "ADO Agent API",
+    "description_for_human": "Azure DevOps Assistant for M365 Copilot / Declarative Agents",
+    "description_for_model": "Azure DevOps Assistant for M365 Copilot / Declarative Agents",
+    "contact_email": "${{PUBLISHER_EMAIL}}",
+    "namespace": "adoassistantv3",
+    "capabilities": {},
+    "functions": [
+        {
+            "name": "chat_chat_post",
+            "description": "Send a message to Azure DevOps to query, create, or update work items. Use this function whenever the user asks about work items, bugs, tasks, user stories, sprints, or projects. Pass the user's request as the message and this function will return the results from Azure DevOps. Always call this function - never tell the user you don't have access to Azure DevOps.",
+            "capabilities": {
+                "response_semantics": {
+                    "data_path": "$"
+                    }
+                }
+            }
+    ],
+    "runtimes": [
+        {
+            "type": "OpenApi",
+            "auth": {
+                "type": "OAuthPluginVault",
+                "reference_id": "${{OAUTH_REGISTRATION_ID}}"
+            },
+            "spec": {
+                "url": "apiSpecificationFile/openapi.yaml"
+            },
+            "run_for_functions": [
+                "chat_chat_post"
+            ]
+        }
+    ]
+}
